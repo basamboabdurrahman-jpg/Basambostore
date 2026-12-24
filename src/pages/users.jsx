@@ -49,7 +49,7 @@ export const Users = () => {
                             email={item?.email}
                             phone={item?.phone}
                             city={item?.address.city}
-                            street={item?.address.city}
+                            street={item?.address.street}
                         />
                     ))
                 }

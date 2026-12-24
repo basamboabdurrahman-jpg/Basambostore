@@ -8,7 +8,7 @@ import { Practice } from '../Works/App.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App/>
-    {/* <Practice/> */}
+    {/* <App/> */}
+    <Practice/>
   </StrictMode>,
 )

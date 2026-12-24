@@ -17,6 +17,7 @@ import { WomenClothing } from "./pages/womenClothing";
 import { Jewelery } from "./pages/jewelery";
 import { Electronics } from "./pages/electronics";
 import { Users } from "./pages/users";
+import { CreateForm } from "./components/form";
 
 // export const router = createBrowserRouter(
 //     [
@@ -40,9 +41,10 @@ export const App = () => {
         <Route path="/womenClothing" element={<WomenClothing />} />
         <Route path="/jewelry" element={<Jewelery/>}/>
         <Route path="/electronics" element={<Electronics/>}/>
-        <Route path="/users" element={<Users/>}/>        
+        <Route path="/users" element={<Users/>}/>    
+        <Route path="/form" element={<CreateForm/>}/>      
       </Routes>
-      <Footer />
+      <Footer/>
       </CartProvider>
     </BrowserRouter>
   );

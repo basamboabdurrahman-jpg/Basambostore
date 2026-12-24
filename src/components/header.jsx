@@ -62,6 +62,12 @@ export const Header = () => {
           >
             <Link to="/users">Users</Link>
           </li>
+          <li
+            className={`${currentpage === 7 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
+            onClick={() => setCurrentPage(7)}
+          >
+            <Link to="/form">Registers</Link>
+          </li>
         </ul>
       </nav>
       <div className="flex justify-between gap-5">
@@ -150,25 +156,37 @@ export const MobileNav = () =>{
             className={`${currentpage === 2 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
             onClick={() => setCurrentPage(2)}
           >
-            <Link to="/contact">Hats</Link>
+            <Link to="/electronics">Electronics</Link>
           </li>
           <li
             className={`${currentpage === 3 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
             onClick={() => setCurrentPage(3)}
           >
-            <Link to="/about">Shoe</Link>
+            <Link to="/jewelry">Jewelry</Link>
           </li>
           <li
             className={`${currentpage === 4 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
             onClick={() => setCurrentPage(4)}
           >
-            <Link to="/about">Men Clothings</Link>
+            <Link to="/menClothing">Men Clothings</Link>
           </li>
           <li
             className={`${currentpage === 5 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
             onClick={() => setCurrentPage(5)}
           >
-            <Link to="/about">Women Clothings</Link>
+            <Link to="/womenClothing">Women Clothings</Link>
+          </li>
+          <li
+            className={`${currentpage === 6 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
+            onClick={() => setCurrentPage(6)}
+          >
+            <Link to="/users">Users</Link>
+          </li>
+          <li
+            className={`${currentpage === 7 ? "text-red-500 border-b-2 border-red-500" : "text-black border-none"}`}
+            onClick={() => setCurrentPage(7)}
+          >
+            <Link to="/form">Registers</Link>
           </li>
         </ul>
       </nav>
