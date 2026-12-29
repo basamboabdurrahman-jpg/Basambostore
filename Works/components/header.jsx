@@ -2,18 +2,168 @@ import { useState } from "react";
 import { FaSearch, FaShoppingCart, FaTimes } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useCart } from "./context";
-import { BiMenu, BiChevronLeft, BiChevronRight } from "react-icons/bi";
+import {
+    BiMenu,
+    BiChevronLeft,
+    BiChevronRight
+} from "react-icons/bi";
 import { CartCard } from "./productsCard";
 import emptyCart from "../assets/empty-cart.jpg";
 import { categories } from "../config/categories";
 
 
-export const Front = () => {
+// ======================================
+// REUSABLE FULL-SCREEN CART
+// ======================================
+
+const CartOverlay = ({ openCart, setOpenCart }) => {
+
     const {
         cartItems,
         removeFromCart,
         checkOut
     } = useCart();
+
+    const totalPrice = cartItems.reduce(
+        (total, item) => total + item.price,
+        0
+    );
+
+    return (
+        <div
+            aria-hidden={!openCart}
+            className={`fixed inset-0 h-screen w-full bg-white z-[100] overflow-y-auto transform transition-transform duration-300 ease-in-out ${
+                openCart
+                    ? "translate-x-0"
+                    : "-translate-x-full pointer-events-none"
+            }`}
+        >
+
+            {/* CART HEADER */}
+            <div className="flex items-center justify-between px-6 md:px-12 py-6 border-b">
+
+                <h2 className="text-2xl md:text-3xl font-bold text-[#6D071A]">
+                    Your Cart
+                </h2>
+
+                <button
+                    onClick={() => setOpenCart(false)}
+                    className="text-2xl md:text-3xl text-gray-600 hover:text-[#6D071A] transition"
+                    aria-label="Close cart"
+                >
+                    <FaTimes />
+                </button>
+
+            </div>
+
+
+            {/* CART CONTENT */}
+            <div className="max-w-6xl mx-auto px-6 md:px-12 py-10">
+
+                {cartItems.length === 0 ? (
+
+                    <div className="text-center py-16">
+
+                        <img
+                            src={emptyCart}
+                            alt="Empty cart"
+                            className="w-48 md:w-64 mx-auto"
+                        />
+
+                        <h3 className="text-xl font-semibold mt-6">
+                            Your cart is empty
+                        </h3>
+
+                        <p className="text-gray-500 mt-2">
+                            Looks like you haven't added anything to your cart yet.
+                        </p>
+
+                        <button
+                            onClick={() => setOpenCart(false)}
+                            className="bg-[#6D071A] text-white px-8 py-3 rounded-lg mt-6 hover:bg-red-800 transition"
+                        >
+                            Continue Shopping
+                        </button>
+
+                    </div>
+
+                ) : (
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+                        {/* CART ITEMS */}
+                        <div className="md:col-span-2 space-y-5">
+
+                            {cartItems.map((item) => (
+
+                                <CartCard
+                                    key={item.id}
+                                    id={item.id}
+                                    price={item.price}
+                                    title={item.title}
+                                    image={item.thumbnail}
+                                    action={() => removeFromCart(item.id)}
+                                />
+
+                            ))}
+
+                        </div>
+
+
+                        {/* ORDER SUMMARY */}
+                        <div className="border rounded-xl p-6 h-fit shadow-sm">
+
+                            <h3 className="text-xl font-bold mb-6">
+                                Order Summary
+                            </h3>
+
+                            <div className="flex justify-between mb-4 text-gray-600">
+                                <span>Items</span>
+                                <span>{cartItems.length}</span>
+                            </div>
+
+                            <div className="flex justify-between font-bold text-lg border-t pt-5">
+                                <span>Total</span>
+
+                                <span>
+                                    ${totalPrice.toFixed(2)}
+                                </span>
+                            </div>
+
+                            <button
+                                onClick={checkOut}
+                                className="bg-[#6D071A] text-white w-full py-3 rounded-lg mt-8 hover:bg-red-800 transition"
+                            >
+                                Checkout
+                            </button>
+
+                            <button
+                                onClick={() => setOpenCart(false)}
+                                className="border border-[#6D071A] text-[#6D071A] w-full py-3 rounded-lg mt-3 hover:bg-gray-100 transition"
+                            >
+                                Continue Shopping
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                )}
+
+            </div>
+
+        </div>
+    );
+};
+
+
+// ======================================
+// DESKTOP HEADER
+// ======================================
+
+export const Front = () => {
+
+    const { cartItems } = useCart();
 
     const [openCart, setOpenCart] = useState(false);
     const [search, setSearch] = useState("");
@@ -32,25 +182,26 @@ export const Front = () => {
         categories.length / categoriesPerPage
     );
 
-    const totalPrice = cartItems.reduce(
-        (total, item) => total + item.price,
-        0
-    );
-
     return (
         <>
+
             <header className="hidden md:block fixed top-0 left-0 w-full z-50 bg-white shadow-md">
 
                 {/* TOP NAVIGATION */}
                 <div className="flex items-center justify-between px-8 py-4">
 
                     {/* LOGO */}
-                    <Link to="/" className="text-2xl font-bold text-[#6D071A]">
+                    <Link
+                        to="/"
+                        className="text-2xl font-bold text-[#6D071A]"
+                    >
                         BasamboStore
                     </Link>
 
+
                     {/* MAIN LINKS */}
                     <nav className="flex items-center gap-8 font-medium">
+
                         <Link to="/" className="hover:text-[#6D071A]">
                             Home
                         </Link>
@@ -62,7 +213,9 @@ export const Front = () => {
                         <Link to="/contact" className="hover:text-[#6D071A]">
                             Contact
                         </Link>
+
                     </nav>
+
 
                     {/* CART BUTTON */}
                     <button
@@ -76,7 +229,9 @@ export const Front = () => {
                                 {cartItems.length}
                             </span>
                         )}
+
                     </button>
+
                 </div>
 
 
@@ -85,6 +240,7 @@ export const Front = () => {
 
                     {/* SEARCH BAR */}
                     <div className="flex items-center border border-gray-300 rounded-full px-4 py-2 w-64">
+
                         <FaSearch className="text-gray-500" />
 
                         <input
@@ -94,6 +250,7 @@ export const Front = () => {
                             onChange={(e) => setSearch(e.target.value)}
                             className="outline-none px-3 w-full"
                         />
+
                     </div>
 
 
@@ -125,6 +282,7 @@ export const Front = () => {
 
                         {/* DYNAMIC CATEGORIES */}
                         {visibleCategories.map((item) => (
+
                             <Link
                                 key={item.slug}
                                 to={`/category/${item.slug}`}
@@ -132,6 +290,7 @@ export const Front = () => {
                             >
                                 {item.name}
                             </Link>
+
                         ))}
 
 
@@ -149,109 +308,37 @@ export const Front = () => {
                         </button>
 
                     </div>
+
                 </div>
+
             </header>
 
 
-            {/* DESKTOP CART OVERLAY */}
-            {openCart && (
-                <div className="fixed inset-0 z-[100] bg-black/50 flex justify-end">
-
-                    <div className="bg-white w-full max-w-md h-full p-6 overflow-y-auto">
-
-                        <div className="flex justify-between items-center mb-8">
-                            <h2 className="text-2xl font-bold">
-                                Your Cart
-                            </h2>
-
-                            <button
-                                onClick={() => setOpenCart(false)}
-                                className="text-2xl text-gray-600"
-                            >
-                                <FaTimes />
-                            </button>
-                        </div>
-
-
-                        {cartItems.length === 0 ? (
-                            <div className="text-center mt-20">
-                                <img
-                                    src={emptyCart}
-                                    alt="Empty cart"
-                                    className="w-48 mx-auto"
-                                />
-
-                                <p className="text-gray-500 mt-4">
-                                    Your cart is currently empty.
-                                </p>
-                            </div>
-                        ) : (
-                            <>
-                                <div className="space-y-5">
-                                    {cartItems.map((item) => (
-                                        <CartCard
-                                            key={item.id}
-                                            id={item.id}
-                                            price={item.price}
-                                            title={item.title}
-                                            image={item.thumbnail}
-                                            action={() =>
-                                                removeFromCart(item.id)
-                                            }
-                                        />
-                                    ))}
-                                </div>
-
-                                <div className="border-t mt-8 pt-5">
-                                    <div className="flex justify-between font-bold text-lg">
-                                        <span>Total:</span>
-                                        <span>
-                                            ${totalPrice.toFixed(2)}
-                                        </span>
-                                    </div>
-
-                                    <button
-                                        onClick={checkOut}
-                                        className="bg-[#6D071A] text-white w-full py-3 rounded-lg mt-6 hover:bg-red-800 transition"
-                                    >
-                                        Checkout
-                                    </button>
-                                </div>
-                            </>
-                        )}
-
-                    </div>
-                </div>
-            )}
+            {/* DESKTOP FULL-SCREEN CART */}
+            <CartOverlay
+                openCart={openCart}
+                setOpenCart={setOpenCart}
+            />
 
         </>
     );
 };
 
 
-
-/* =========================
-   MOBILE NAVIGATION
-========================= */
+// ======================================
+// MOBILE NAVIGATION
+// ======================================
 
 export const MobileNav = () => {
 
-    const {
-        cartItems,
-        removeFromCart,
-        checkOut
-    } = useCart();
+    const { cartItems } = useCart();
 
     const [openMenu, setOpenMenu] = useState(false);
     const [openCart, setOpenCart] = useState(false);
 
-    const totalPrice = cartItems.reduce(
-        (total, item) => total + item.price,
-        0
-    );
-
     return (
         <>
+
             <nav className="md:hidden fixed top-0 left-0 w-full z-50 bg-white shadow-md flex items-center justify-between px-5 py-4">
 
                 {/* MENU BUTTON */}
@@ -264,7 +351,10 @@ export const MobileNav = () => {
 
 
                 {/* LOGO */}
-                <Link to="/" className="text-xl font-bold text-[#6D071A]">
+                <Link
+                    to="/"
+                    className="text-xl font-bold text-[#6D071A]"
+                >
                     BasamboStore
                 </Link>
 
@@ -281,6 +371,7 @@ export const MobileNav = () => {
                             {cartItems.length}
                         </span>
                     )}
+
                 </button>
 
             </nav>
@@ -288,6 +379,7 @@ export const MobileNav = () => {
 
             {/* MOBILE MENU */}
             {openMenu && (
+
                 <div className="fixed inset-0 z-[100] bg-black/50">
 
                     <div className="bg-white w-4/5 max-w-sm h-full p-6 overflow-y-auto">
@@ -352,6 +444,7 @@ export const MobileNav = () => {
                             <div className="flex flex-col gap-4">
 
                                 {categories.map((item) => (
+
                                     <Link
                                         key={item.slug}
                                         to={`/category/${item.slug}`}
@@ -360,95 +453,25 @@ export const MobileNav = () => {
                                     >
                                         {item.name}
                                     </Link>
+
                                 ))}
 
                             </div>
-                        </div>
-
-                    </div>
-                </div>
-            )}
-
-
-            {/* MOBILE CART OVERLAY */}
-            {openCart && (
-                <div className="fixed inset-0 z-[100] bg-black/50 flex justify-end">
-
-                    <div className="bg-white w-full max-w-md h-full p-6 overflow-y-auto">
-
-                        <div className="flex justify-between items-center mb-8">
-
-                            <h2 className="text-2xl font-bold">
-                                Your Cart
-                            </h2>
-
-                            <button
-                                onClick={() => setOpenCart(false)}
-                                className="text-2xl text-gray-600"
-                            >
-                                <FaTimes />
-                            </button>
 
                         </div>
 
-
-                        {cartItems.length === 0 ? (
-                            <div className="text-center mt-20">
-
-                                <img
-                                    src={emptyCart}
-                                    alt="Empty cart"
-                                    className="w-48 mx-auto"
-                                />
-
-                                <p className="text-gray-500 mt-4">
-                                    Your cart is currently empty.
-                                </p>
-
-                            </div>
-                        ) : (
-                            <>
-                                <div className="space-y-5">
-
-                                    {cartItems.map((item) => (
-                                        <CartCard
-                                            key={item.id}
-                                            id={item.id}
-                                            price={item.price}
-                                            title={item.title}
-                                            image={item.thumbnail}
-                                            action={() =>
-                                                removeFromCart(item.id)
-                                            }
-                                        />
-                                    ))}
-
-                                </div>
-
-
-                                <div className="border-t mt-8 pt-5">
-
-                                    <div className="flex justify-between font-bold text-lg">
-                                        <span>Total:</span>
-                                        <span>
-                                            ${totalPrice.toFixed(2)}
-                                        </span>
-                                    </div>
-
-                                    <button
-                                        onClick={checkOut}
-                                        className="bg-[#6D071A] text-white w-full py-3 rounded-lg mt-6 hover:bg-red-800 transition"
-                                    >
-                                        Checkout
-                                    </button>
-
-                                </div>
-                            </>
-                        )}
-
                     </div>
+
                 </div>
+
             )}
+
+
+            {/* MOBILE FULL-SCREEN CART */}
+            <CartOverlay
+                openCart={openCart}
+                setOpenCart={setOpenCart}
+            />
 
         </>
     );
