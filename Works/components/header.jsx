@@ -2,523 +2,454 @@ import { useState } from "react";
 import { FaSearch, FaShoppingCart, FaTimes } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { useCart } from "./context";
-import { BiMenu } from "react-icons/bi";
+import { BiMenu, BiChevronLeft, BiChevronRight } from "react-icons/bi";
 import { CartCard } from "./productsCard";
 import emptyCart from "../assets/empty-cart.jpg";
+import { categories } from "../config/categories";
+
 
 export const Front = () => {
-
-  const [showCart, setShowCart] = useState(false);
-
-  const { cartItems, removeFromCart, checkOut } = useCart();
-
-  // CART COUNT
-  const cartCount = cartItems.length;
-
-  // TOTAL PRICE
-  const totalPrice = cartItems.reduce(
-    (total, item) => total + item.price,
-    0
-  );
-
-  // CHECKOUT
-  const CheckOut = () => {
-    checkOut();
-    setShowCart(false);
-  };
-
-  return (
-    <header className="hidden md:block">
-
-      {/* MAIN NAVBAR */}
-      <nav className="fixed top-0 left-0 z-50 flex items-center justify-between w-full h-[70px] px-8 bg-black shadow-lg">
-
-        <Link to="/" className="text-2xl font-bold text-red-500">
-          Basambo<span className="text-white">Store</span>
-        </Link>
-
-        <ul className="hidden md:flex items-center gap-10 text-white">
-
-          <li className="hover:text-red-500 transition">
-            <Link to="/">Home</Link>
-          </li>
-
-          <li className="hover:text-red-500 transition">
-            <Link to="/about">About</Link>
-          </li>
-
-          <li className="hover:text-red-500 transition">
-            <Link to="/contact">Contact</Link>
-          </li>
-
-        </ul>
-
-        {/* CART ICON */}
-        <div
-          onClick={() => setShowCart(true)}
-          className="relative cursor-pointer"
-        >
-
-          <FaShoppingCart className="text-white text-2xl hover:text-red-500 transition" />
-
-          <span className="absolute -top-3 -right-3 bg-red-600 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
-            {cartCount}
-          </span>
-
-        </div>
-
-      </nav>
-
-
-      {/* FULL-SCREEN SHOPPING CART */}
-      <div
-        className={`fixed inset-0 h-screen w-full bg-white z-[100] overflow-y-auto transform transition-transform duration-300 ease-in-out ${showCart ? "translate-x-0" : "-translate-x-full"
-          }`}
-      >
-
-        {/* CART HEADER */}
-        <div className="flex items-center justify-between px-8 py-6 border-b shadow-sm">
-
-          <h2 className="text-2xl font-bold">
-            🛒 Shopping Cart
-          </h2>
-
-          <FaTimes
-            size={28}
-            onClick={() => setShowCart(false)}
-            className="cursor-pointer hover:text-red-600"
-          />
-
-        </div>
-
-
-        {/* EMPTY CART */}
-        {cartItems.length < 1 ? (
-
-          <div className="min-h-[80vh] flex flex-col items-center justify-center text-center">
-
-            <p className="font-bold text-2xl mb-5">
-              Sorry, your cart is empty
-            </p>
-
-            <img
-              src={emptyCart}
-              alt="Empty shopping cart"
-              className="w-[350px] h-[350px] object-contain"
-            />
-
-            <button
-              onClick={() => setShowCart(false)}
-              className="bg-red-600 text-white px-8 py-3 rounded-lg mt-6 hover:bg-red-700 transition"
-            >
-              Continue Shopping
-            </button>
-
-          </div>
-
-        ) : (
-
-          /* CART CONTENT */
-          <div className="px-6 py-8">
-
-            <h2 className="text-2xl font-bold mb-8">
-              Your Cart Items ({cartCount})
-            </h2>
-
-
-            {/* PRODUCT GRID */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-              {cartItems.map((item) => (
-
-                <CartCard
-                  key={item.id}
-                  id={item.id}
-                  price={item.price}
-                  title={item.title}
-                  image={item.thumbnail}
-                  action={() => removeFromCart(item.id)}
-                />
-
-              ))}
-
-            </div>
-
-
-            {/* INVOICE */}
-            <div className="flex flex-col items-center gap-6 mt-12 shadow-md py-8 px-5">
-
-              <p className="font-bold text-2xl">
-                Invoice
-              </p>
-
-              <div className="flex flex-col gap-3">
-
-                {cartItems.map((item) => (
-
-                  <p key={item.id}>
-                    {item.title}: ${item.price.toFixed(2)}
-                  </p>
-
-                ))}
-
-              </div>
-
-              <p className="font-bold text-xl">
-                Your Total Invoice: ${totalPrice.toFixed(2)}
-              </p>
-
-              <button
-                onClick={CheckOut}
-                className="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition"
-              >
-                Checkout
-              </button>
-
-            </div>
-
-          </div>
-
-        )}
-
-      </div>
-
-
-      {/* SEARCH AND CATEGORY SECTION */}
-      <section className="pt-24 px-6 pb-6 bg-gray-100">
-
-        <div className="flex items-center justify-between gap-6">
-
-          {/* SEARCH BAR */}
-          <div className="flex flex-1 max-w-md bg-white border border-gray-300 rounded-full overflow-hidden shadow-sm">
-
-            <input
-              type="search"
-              placeholder="Search for products..."
-              className="w-full px-5 py-3 outline-none"
-            />
-
-            <button className="bg-red-600 text-white px-6 hover:bg-red-700">
-              <FaSearch />
-            </button>
-
-          </div>
-
-
-          {/* CATEGORY LINKS */}
-          <div className="flex items-center gap-4">
-
-            {[
-              ["All", "/all"],
-              ["Bags", "/bags"],
-              ["Watches", "/watches"],
-              ["Shoes", "/shoes"],
-              ["Clothes", "/clothes"],
-              ["Sports", "/sports"],
-              ["Groceries", "/groceries"],
-              ["Electronics", "/electronics"]
-            ].map(([name, path]) => (
-
-              <Link
-                key={name}
-                to={path}
-                className="bg-white text-gray-700 px-6 py-2 rounded-full border hover:bg-red-600 hover:text-white transition"
-              >
-                {name}
-              </Link>
-
-            ))}
-
-          </div>
-
-        </div>
-
-      </section>
-
-    </header>
-  );
+    const {
+        cartItems,
+        removeFromCart,
+        checkOut
+    } = useCart();
+
+    const [openCart, setOpenCart] = useState(false);
+    const [search, setSearch] = useState("");
+    const [categoryPage, setCategoryPage] = useState(0);
+
+    const categoriesPerPage = 6;
+
+    const startIndex = categoryPage * categoriesPerPage;
+
+    const visibleCategories = categories.slice(
+        startIndex,
+        startIndex + categoriesPerPage
+    );
+
+    const totalCategoryPages = Math.ceil(
+        categories.length / categoriesPerPage
+    );
+
+    const totalPrice = cartItems.reduce(
+        (total, item) => total + item.price,
+        0
+    );
+
+    return (
+        <>
+            <header className="hidden md:block fixed top-0 left-0 w-full z-50 bg-white shadow-md">
+
+                {/* TOP NAVIGATION */}
+                <div className="flex items-center justify-between px-8 py-4">
+
+                    {/* LOGO */}
+                    <Link to="/" className="text-2xl font-bold text-[#6D071A]">
+                        BasamboStore
+                    </Link>
+
+                    {/* MAIN LINKS */}
+                    <nav className="flex items-center gap-8 font-medium">
+                        <Link to="/" className="hover:text-[#6D071A]">
+                            Home
+                        </Link>
+
+                        <Link to="/about" className="hover:text-[#6D071A]">
+                            About
+                        </Link>
+
+                        <Link to="/contact" className="hover:text-[#6D071A]">
+                            Contact
+                        </Link>
+                    </nav>
+
+                    {/* CART BUTTON */}
+                    <button
+                        onClick={() => setOpenCart(true)}
+                        className="relative text-2xl text-[#6D071A]"
+                    >
+                        <FaShoppingCart />
+
+                        {cartItems.length > 0 && (
+                            <span className="absolute -top-3 -right-3 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                                {cartItems.length}
+                            </span>
+                        )}
+                    </button>
+                </div>
+
+
+                {/* SEARCH AND CATEGORY NAVIGATION */}
+                <div className="flex items-center justify-between gap-6 px-8 py-4 border-t">
+
+                    {/* SEARCH BAR */}
+                    <div className="flex items-center border border-gray-300 rounded-full px-4 py-2 w-64">
+                        <FaSearch className="text-gray-500" />
+
+                        <input
+                            type="text"
+                            placeholder="Search products..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="outline-none px-3 w-full"
+                        />
+                    </div>
+
+
+                    {/* CATEGORY NAVIGATION */}
+                    <div className="flex items-center gap-3 overflow-hidden">
+
+                        {/* PREVIOUS BUTTON */}
+                        <button
+                            onClick={() =>
+                                setCategoryPage((prev) => prev - 1)
+                            }
+                            disabled={categoryPage === 0}
+                            className="bg-[#6D071A] text-white p-3 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed hover:bg-red-700 transition"
+                        >
+                            <BiChevronLeft size={22} />
+                        </button>
+
+
+                        {/* ALL PRODUCTS */}
+                        {categoryPage === 0 && (
+                            <Link
+                                to="/all"
+                                className="bg-white text-gray-700 px-5 py-3 rounded-xl border border-gray-300 text-base font-semibold whitespace-nowrap hover:bg-[#6D071A] hover:text-white hover:shadow-md transition duration-300"
+                            >
+                                All Products
+                            </Link>
+                        )}
+
+
+                        {/* DYNAMIC CATEGORIES */}
+                        {visibleCategories.map((item) => (
+                            <Link
+                                key={item.slug}
+                                to={`/category/${item.slug}`}
+                                className="bg-white text-gray-700 px-5 py-3 rounded-xl border border-gray-300 text-base font-semibold whitespace-nowrap hover:bg-[#6D071A] hover:text-white hover:shadow-md transition duration-300"
+                            >
+                                {item.name}
+                            </Link>
+                        ))}
+
+
+                        {/* NEXT BUTTON */}
+                        <button
+                            onClick={() =>
+                                setCategoryPage((prev) => prev + 1)
+                            }
+                            disabled={
+                                categoryPage >= totalCategoryPages - 1
+                            }
+                            className="bg-[#6D071A] text-white p-3 rounded-xl disabled:opacity-30 disabled:cursor-not-allowed hover:bg-red-700 transition"
+                        >
+                            <BiChevronRight size={22} />
+                        </button>
+
+                    </div>
+                </div>
+            </header>
+
+
+            {/* DESKTOP CART OVERLAY */}
+            {openCart && (
+                <div className="fixed inset-0 z-[100] bg-black/50 flex justify-end">
+
+                    <div className="bg-white w-full max-w-md h-full p-6 overflow-y-auto">
+
+                        <div className="flex justify-between items-center mb-8">
+                            <h2 className="text-2xl font-bold">
+                                Your Cart
+                            </h2>
+
+                            <button
+                                onClick={() => setOpenCart(false)}
+                                className="text-2xl text-gray-600"
+                            >
+                                <FaTimes />
+                            </button>
+                        </div>
+
+
+                        {cartItems.length === 0 ? (
+                            <div className="text-center mt-20">
+                                <img
+                                    src={emptyCart}
+                                    alt="Empty cart"
+                                    className="w-48 mx-auto"
+                                />
+
+                                <p className="text-gray-500 mt-4">
+                                    Your cart is currently empty.
+                                </p>
+                            </div>
+                        ) : (
+                            <>
+                                <div className="space-y-5">
+                                    {cartItems.map((item) => (
+                                        <CartCard
+                                            key={item.id}
+                                            id={item.id}
+                                            price={item.price}
+                                            title={item.title}
+                                            image={item.thumbnail}
+                                            action={() =>
+                                                removeFromCart(item.id)
+                                            }
+                                        />
+                                    ))}
+                                </div>
+
+                                <div className="border-t mt-8 pt-5">
+                                    <div className="flex justify-between font-bold text-lg">
+                                        <span>Total:</span>
+                                        <span>
+                                            ${totalPrice.toFixed(2)}
+                                        </span>
+                                    </div>
+
+                                    <button
+                                        onClick={checkOut}
+                                        className="bg-[#6D071A] text-white w-full py-3 rounded-lg mt-6 hover:bg-red-800 transition"
+                                    >
+                                        Checkout
+                                    </button>
+                                </div>
+                            </>
+                        )}
+
+                    </div>
+                </div>
+            )}
+
+        </>
+    );
 };
 
 
+
+/* =========================
+   MOBILE NAVIGATION
+========================= */
+
 export const MobileNav = () => {
 
-  const [showMenu, setShowMenu] = useState(false);
-  const [showCart, setShowCart] = useState(false);
+    const {
+        cartItems,
+        removeFromCart,
+        checkOut
+    } = useCart();
 
-  const { cartItems, removeFromCart, checkOut } = useCart();
+    const [openMenu, setOpenMenu] = useState(false);
+    const [openCart, setOpenCart] = useState(false);
 
-  const totalPrice = cartItems.reduce(
-    (total, item) => total + item.price,
-    0
-  );
+    const totalPrice = cartItems.reduce(
+        (total, item) => total + item.price,
+        0
+    );
 
-  const handleCheckout = () => {
-    checkOut();
-    setShowCart(false);
-  };
+    return (
+        <>
+            <nav className="md:hidden fixed top-0 left-0 w-full z-50 bg-white shadow-md flex items-center justify-between px-5 py-4">
 
-  return (
-    <header className="md:hidden fixed top-0 left-0 w-full bg-black z-50 shadow-lg">
-
-      {/* Main Mobile Navigation */}
-      <div className="flex items-center justify-between px-4 py-4">
-
-        {/* Logo and Hamburger */}
-        <div className="flex items-center gap-2 shrink-0">
-
-          <BiMenu
-            size={25}
-            color="white"
-            className="cursor-pointer shrink-0"
-            onClick={() => setShowMenu(true)}
-          />
-
-          <Link to="/" className="text-base sm:text-lg font-bold text-red-500 whitespace-nowrap">
-            Basambo<span className="text-white">Store</span>
-          </Link>
-
-        </div>
-
-
-        {/* Main Pages */}
-        <nav className="hidden min-[400px]:flex items-center gap-2 sm:gap-3 text-white text-xs sm:text-sm font-medium whitespace-nowrap">
-
-          <Link to="/" className="hover:text-red-500">
-            Home
-          </Link>
-
-          <Link to="/about" className="hover:text-red-500">
-            About
-          </Link>
-
-          <Link to="/contact" className="hover:text-red-500">
-            Contact
-          </Link>
-
-        </nav>
-
-
-        {/* Shopping Cart Icon */}
-        <div
-          className="relative cursor-pointer shrink-0"
-          onClick={() => setShowCart(true)}
-        >
-
-          <FaShoppingCart className="text-white text-xl" />
-
-          <span className="absolute -top-3 -right-3 bg-red-600 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
-            {cartItems.length}
-          </span>
-
-        </div>
-
-      </div>
-
-
-      {/* Mobile Navigation Menu */}
-      <nav
-        className={`fixed inset-y-0 left-0 h-screen w-full bg-white z-[60] overflow-y-auto transform transition-transform duration-300 ease-in-out ${showMenu ? "translate-x-0" : "-translate-x-full"
-          }`}
-      >
-
-        {/* Menu Header */}
-        <div className="flex items-center justify-between px-6 py-6 border-b">
-
-          <h2 className="text-2xl font-bold text-[#6D071A]">
-            BasamboStore
-          </h2>
-
-          <FaTimes
-            size={25}
-            className="cursor-pointer hover:text-red-600"
-            onClick={() => setShowMenu(false)}
-          />
-
-        </div>
-
-
-        <div className="px-8 py-8">
-
-          {/* Main Navigation */}
-          <p className="text-sm uppercase tracking-widest text-gray-500 font-semibold mb-5">
-            Main Navigation
-          </p>
-
-          <ul className="flex flex-col gap-6 text-lg font-semibold">
-
-            {[
-              ["Home", "/"],
-              ["About", "/about"],
-              ["Contact", "/contact"]
-            ].map(([name, path]) => (
-
-              <li key={name}>
-                <Link
-                  to={path}
-                  onClick={() => setShowMenu(false)}
-                  className="block hover:text-[#6D071A] transition"
+                {/* MENU BUTTON */}
+                <button
+                    onClick={() => setOpenMenu(true)}
+                    className="text-3xl text-[#6D071A]"
                 >
-                  {name}
+                    <BiMenu />
+                </button>
+
+
+                {/* LOGO */}
+                <Link to="/" className="text-xl font-bold text-[#6D071A]">
+                    BasamboStore
                 </Link>
-              </li>
-
-            ))}
-
-          </ul>
 
 
-          {/* Shopping Categories */}
-          <div className="border-t border-gray-200 mt-8 pt-8">
+                {/* CART BUTTON */}
+                <button
+                    onClick={() => setOpenCart(true)}
+                    className="relative text-2xl text-[#6D071A]"
+                >
+                    <FaShoppingCart />
 
-            <p className="text-sm uppercase tracking-widest text-gray-500 font-semibold mb-5">
-              Shopping Categories
-            </p>
+                    {cartItems.length > 0 && (
+                        <span className="absolute -top-3 -right-3 bg-red-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                            {cartItems.length}
+                        </span>
+                    )}
+                </button>
 
-            <ul className="flex flex-col gap-6 text-lg font-semibold">
-
-              {[
-                ["All Products", "/all"],
-                ["Bags", "/bags"],
-                ["Shoes", "/shoes"],
-                ["Watches", "/watches"],
-                ["Clothes", "/clothes"],
-                ["Sports", "/sports"],
-                ["Groceries", "/groceries"],
-                ["Electronics", "/electronics"]
-              ].map(([name, path]) => (
-
-                <li key={name}>
-                  <Link
-                    to={path}
-                    onClick={() => setShowMenu(false)}
-                    className="block hover:text-[#6D071A] transition"
-                  >
-                    {name}
-                  </Link>
-                </li>
-
-              ))}
-
-            </ul>
-
-          </div>
-
-        </div>
-
-      </nav>
+            </nav>
 
 
-      {/* Full-Screen Mobile Shopping Cart */}
-      <div
-        className={`fixed inset-0 h-screen w-full bg-white z-[70] overflow-y-auto transform transition-transform duration-300 ease-in-out ${showCart ? "translate-x-0" : "translate-x-full"
-          }`}
-      >
+            {/* MOBILE MENU */}
+            {openMenu && (
+                <div className="fixed inset-0 z-[100] bg-black/50">
 
-        {/* Cart Header */}
-        <div className="flex items-center justify-between px-6 py-6 border-b shadow-sm">
+                    <div className="bg-white w-4/5 max-w-sm h-full p-6 overflow-y-auto">
 
-          <h2 className="text-2xl font-bold">
-            🛒 Shopping Cart
-          </h2>
+                        <div className="flex justify-between items-center mb-8">
 
-          <FaTimes
-            size={25}
-            className="cursor-pointer hover:text-red-600"
-            onClick={() => setShowCart(false)}
-          />
+                            <h2 className="text-xl font-bold text-[#6D071A]">
+                                BasamboStore
+                            </h2>
 
-        </div>
+                            <button
+                                onClick={() => setOpenMenu(false)}
+                                className="text-2xl"
+                            >
+                                <FaTimes />
+                            </button>
 
-
-        {/* Empty Cart */}
-        {cartItems.length === 0 ? (
-
-          <div className="min-h-[80vh] flex flex-col items-center justify-center text-center px-5">
-
-            <p className="font-bold text-2xl mb-5">
-              Sorry, your cart is empty
-            </p>
-
-            <img
-              src={emptyCart}
-              alt="Empty shopping cart"
-              className="w-[280px] h-[280px] object-contain"
-            />
-
-            <button
-              onClick={() => setShowCart(false)}
-              className="bg-[#6D071A] text-white px-8 py-3 rounded-lg mt-6 hover:bg-red-700 transition"
-            >
-              Continue Shopping
-            </button>
-
-          </div>
-
-        ) : (
-
-          /* Populated Cart */
-          <div className="px-5 py-8">
-
-            <h2 className="text-xl font-bold mb-6">
-              Your Cart Items ({cartItems.length})
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-
-              {cartItems.map((item) => (
-
-                <CartCard
-                  key={item.id}
-                  id={item.id}
-                  price={item.price}
-                  title={item.title}
-                  image={item.thumbnail}
-                  action={() => removeFromCart(item.id)}
-                />
-
-              ))}
-
-            </div>
+                        </div>
 
 
-            {/* Invoice */}
-            <div className="flex flex-col items-center gap-5 mt-12 shadow-md py-8 px-5">
+                        {/* MAIN LINKS */}
+                        <div className="flex flex-col gap-5 border-b pb-6">
 
-              <p className="font-bold text-2xl">
-                Invoice
-              </p>
+                            <Link
+                                to="/"
+                                onClick={() => setOpenMenu(false)}
+                            >
+                                Home
+                            </Link>
 
-              <div className="w-full">
+                            <Link
+                                to="/about"
+                                onClick={() => setOpenMenu(false)}
+                            >
+                                About
+                            </Link>
 
-                {cartItems.map((item) => (
+                            <Link
+                                to="/contact"
+                                onClick={() => setOpenMenu(false)}
+                            >
+                                Contact
+                            </Link>
 
-                  <p key={item.id} className="mb-3 text-sm">
-                    {item.title}: ${item.price.toFixed(2)}
-                  </p>
+                            <Link
+                                to="/all"
+                                onClick={() => setOpenMenu(false)}
+                            >
+                                All Products
+                            </Link>
 
-                ))}
+                        </div>
 
-              </div>
 
-              <p className="font-bold text-xl text-center">
-                Your Total Invoice: ${totalPrice.toFixed(2)}
-              </p>
+                        {/* DYNAMIC CATEGORY LINKS */}
+                        <div className="mt-6">
 
-              <button
-                onClick={handleCheckout}
-                className="bg-green-600 text-white px-8 py-3 rounded-lg hover:bg-green-700 transition"
-              >
-                Checkout
-              </button>
+                            <h3 className="font-bold text-lg mb-5 text-[#6D071A]">
+                                Shop by Category
+                            </h3>
 
-            </div>
+                            <div className="flex flex-col gap-4">
 
-          </div>
+                                {categories.map((item) => (
+                                    <Link
+                                        key={item.slug}
+                                        to={`/category/${item.slug}`}
+                                        onClick={() => setOpenMenu(false)}
+                                        className="text-gray-700 hover:text-[#6D071A] hover:translate-x-1 transition"
+                                    >
+                                        {item.name}
+                                    </Link>
+                                ))}
 
-        )}
+                            </div>
+                        </div>
 
-      </div>
+                    </div>
+                </div>
+            )}
 
-    </header>
-  );
+
+            {/* MOBILE CART OVERLAY */}
+            {openCart && (
+                <div className="fixed inset-0 z-[100] bg-black/50 flex justify-end">
+
+                    <div className="bg-white w-full max-w-md h-full p-6 overflow-y-auto">
+
+                        <div className="flex justify-between items-center mb-8">
+
+                            <h2 className="text-2xl font-bold">
+                                Your Cart
+                            </h2>
+
+                            <button
+                                onClick={() => setOpenCart(false)}
+                                className="text-2xl text-gray-600"
+                            >
+                                <FaTimes />
+                            </button>
+
+                        </div>
+
+
+                        {cartItems.length === 0 ? (
+                            <div className="text-center mt-20">
+
+                                <img
+                                    src={emptyCart}
+                                    alt="Empty cart"
+                                    className="w-48 mx-auto"
+                                />
+
+                                <p className="text-gray-500 mt-4">
+                                    Your cart is currently empty.
+                                </p>
+
+                            </div>
+                        ) : (
+                            <>
+                                <div className="space-y-5">
+
+                                    {cartItems.map((item) => (
+                                        <CartCard
+                                            key={item.id}
+                                            id={item.id}
+                                            price={item.price}
+                                            title={item.title}
+                                            image={item.thumbnail}
+                                            action={() =>
+                                                removeFromCart(item.id)
+                                            }
+                                        />
+                                    ))}
+
+                                </div>
+
+
+                                <div className="border-t mt-8 pt-5">
+
+                                    <div className="flex justify-between font-bold text-lg">
+                                        <span>Total:</span>
+                                        <span>
+                                            ${totalPrice.toFixed(2)}
+                                        </span>
+                                    </div>
+
+                                    <button
+                                        onClick={checkOut}
+                                        className="bg-[#6D071A] text-white w-full py-3 rounded-lg mt-6 hover:bg-red-800 transition"
+                                    >
+                                        Checkout
+                                    </button>
+
+                                </div>
+                            </>
+                        )}
+
+                    </div>
+                </div>
+            )}
+
+        </>
+    );
 };
